@@ -111,13 +111,24 @@ extension View {
     /// Only use outside scrolling content, such as a safe-area action bar.
     @ViewBuilder
     func appChromeButton(prominent: Bool = false) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 26, macOS 26, *) {
             if prominent {
                 self.controlSize(.large).buttonStyle(.glassProminent).buttonBorderShape(.capsule).foregroundStyle(Color.appActionForeground)
             } else {
                 self.controlSize(.large).buttonStyle(.glass).buttonBorderShape(.capsule)
             }
-        } else if prominent {
+        } else {
+            appFallbackChromeButton(prominent: prominent)
+        }
+        #else
+        appFallbackChromeButton(prominent: prominent)
+        #endif
+    }
+
+    @ViewBuilder
+    private func appFallbackChromeButton(prominent: Bool) -> some View {
+        if prominent {
             self.controlSize(.large).buttonStyle(.borderedProminent).buttonBorderShape(.capsule).foregroundStyle(Color.appActionForeground)
         } else {
             self.controlSize(.large).buttonStyle(.bordered).buttonBorderShape(.capsule)
@@ -126,6 +137,7 @@ extension View {
 
     @ViewBuilder
     func appBottomBar<Bar: View>(@ViewBuilder content: () -> Bar) -> some View {
+        #if compiler(>=6.2)
         if #available(iOS 26, macOS 26, *) {
             self.safeAreaBar(edge: .bottom) {
                 GlassEffectContainer(spacing: 16) {
@@ -133,10 +145,17 @@ extension View {
                 }
             }
         } else {
-            self.safeAreaInset(edge: .bottom, spacing: 0) {
-                content().padding(.horizontal, 20).padding(.vertical, 12)
-                    .background(Color.appCardBackground)
-            }
+            appFallbackBottomBar(content: content)
+        }
+        #else
+        appFallbackBottomBar(content: content)
+        #endif
+    }
+
+    private func appFallbackBottomBar<Bar: View>(@ViewBuilder content: () -> Bar) -> some View {
+        self.safeAreaInset(edge: .bottom, spacing: 0) {
+            content().padding(.horizontal, 20).padding(.vertical, 12)
+                .background(Color.appCardBackground)
         }
     }
 
